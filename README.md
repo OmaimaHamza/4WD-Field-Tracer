@@ -4,6 +4,7 @@
 
 4WD Field Tracer is a four-wheel-drive mobile robot developed to reproduce sports-field markings at reduced scale. The system combines an Arduino-based controller, a gyroscope-assisted turning mechanism, time-calibrated linear motion and a physical pen attached to the chassis.
 
+
 <p align="center">
   <img src="images/readme/prototype.jpg" alt="Photograph of the physical 4WD Field Tracer prototype with the electronic components and marking pen" width="680">
 </p>
@@ -86,11 +87,11 @@ Bluetooth control was an early development stage and is not required by the fina
 
 The football routine uses a reference field of 120 × 90 m and a scale ratio of 1:80. The equivalent model distance is:
 
-$$
+```math
 d_m = \frac{100\,d_r}{S}
-$$
+```
 
-Here, $d_r$ is the reference distance in metres, $S$ is the scale denominator (80), and $d_m$ is the corresponding model distance in centimetres. The factor 100 converts metres to centimetres. For example, the 120 m reference length becomes 150 cm on the model.
+Here, $`d_r`$ is the reference distance in metres, $`S`$ is the scale denominator (80), and $`d_m`$ is the corresponding model distance in centimetres. The factor 100 converts metres to centimetres. For example, the 120 m reference length becomes 150 cm on the model.
 
 | Element | Reference dimension | Model dimension |
 | :--- | ---: | ---: |
@@ -100,11 +101,11 @@ Here, $d_r$ is the reference distance in metres, $S$ is the scale denominator (8
 | Half-width | 45 m | 56.25 cm |
 | Center-circle radius | 9.15 m | 11.44 cm |
 
-For a rectangular model with length $L$ and width $W$, the intended perimeter is:
+For a rectangular model with length $`L`$ and width $`W`$, the intended perimeter is:
 
-$$
+```math
 P = 2(L+W) = 2(150+112.5) = 525\ \text{cm}
-$$
+```
 
 This is the sum of the four ideal boundary segments. It describes the target geometry, not a measured distance travelled by the prototype.
 
@@ -114,19 +115,19 @@ The four wheels are controlled as two groups: the left motor pair and the right 
 
 **Linear velocity**
 
-$$
+```math
 v = \frac{v_L + v_R}{2}
-$$
+```
 
-$v_L$ and $v_R$ are the linear velocities of the left and right sides, respectively, in cm/s. Their average gives the ideal forward velocity $v$. When both sides move at the same velocity, the robot ideally travels straight.
+$`v_L`$ and $`v_R`$ are the linear velocities of the left and right sides, respectively, in cm/s. Their average gives the ideal forward velocity $`v`$. When both sides move at the same velocity, the robot ideally travels straight.
 
 **Angular velocity**
 
-$$
+```math
 \omega \approx \frac{v_R-v_L}{b}
-$$
+```
 
-$\omega$ is the ideal angular velocity in rad/s, and $b$ is the effective separation between the left and right wheel groups in cm. A difference between the two side velocities produces a turn; equal velocities give zero ideal angular velocity.
+$`\omega`$ is the ideal angular velocity in rad/s, and $`b`$ is the effective separation between the left and right wheel groups in cm. A difference between the two side velocities produces a turn; equal velocities give zero ideal angular velocity.
 
 These equations explain the movement principle. The current firmware does not measure individual wheel velocities or estimate the effective track width. Wheel slip and skid steering limit the accuracy of this model.
 
@@ -136,20 +137,20 @@ These equations explain the movement principle. The current firmware does not me
 
 During development, the robot covered a recorded distance of 130 cm in 3 seconds. Its average reference speed was calculated as:
 
-$$
+```math
 v_{\mathrm{cal}} = \frac{d_{\mathrm{cal}}}{t_{\mathrm{cal}}}
 = \frac{130}{3} \approx 43.33\ \text{cm/s}
-$$
+```
 
-$d_{\mathrm{cal}}$ is the calibration distance in centimetres, $t_{\mathrm{cal}}$ is the corresponding time in seconds, and $v_{\mathrm{cal}}$ is the resulting average speed. This value estimates forward displacement under the calibration conditions; it is not a live speed measurement.
+$`d_{\mathrm{cal}}`$ is the calibration distance in centimetres, $`t_{\mathrm{cal}}`$ is the corresponding time in seconds, and $`v_{\mathrm{cal}}`$ is the resulting average speed. This value estimates forward displacement under the calibration conditions; it is not a live speed measurement.
 
 **Motor activation time**
 
-$$
+```math
 t_{\mathrm{ms}} = \frac{1000\,d}{v_{\mathrm{cal}}}
-$$
+```
 
-$d$ is the desired translation in centimetres, and $t_{\mathrm{ms}}$ is the motor activation time in milliseconds. The controller divides distance by the calibrated speed, then converts seconds to milliseconds for the Arduino delay.
+$`d`$ is the desired translation in centimetres, and $`t_{\mathrm{ms}}`$ is the motor activation time in milliseconds. The controller divides distance by the calibrated speed, then converts seconds to milliseconds for the Arduino delay.
 
 | Target distance | Approximate activation time |
 | ---: | ---: |
@@ -166,37 +167,37 @@ Rotations use the MPU6050 z-axis gyroscope. The controller first estimates senso
 
 **Stationary gyroscope bias**
 
-$$
+```math
 \hat{b}_g = \frac{1}{N}\sum_{i=1}^{N}g_{z,i}
-$$
+```
 
-$g_{z,i}$ is the raw z-axis gyroscope reading at stationary sample $i$, $N=200$ is the number of calibration samples, and $\hat{b}_g$ is their average in raw sensor counts. Subtracting the stationary offset reduces the contribution of a constant sensor bias.
+$`g_{z,i}`$ is the raw z-axis gyroscope reading at stationary sample $`i`$, $`N=200`$ is the number of calibration samples, and $`\hat{b}_g`$ is their average in raw sensor counts. Subtracting the stationary offset reduces the contribution of a constant sensor bias.
 
 **Bias-corrected angular rate**
 
-$$
+```math
 \hat{\omega}_{z,k} = \frac{g_{z,k}-\hat{b}_g}{131}
-$$
+```
 
-$g_{z,k}$ is the raw z-axis sensor reading at update $k$. The divisor 131 is the gyroscope sensitivity in raw counts per degree per second assumed by the firmware. The result $\hat{\omega}_{z,k}$ is the estimated signed angular velocity in degrees per second (°/s). This conversion assumes the corresponding sensor range is configured.
+$`g_{z,k}`$ is the raw z-axis sensor reading at update $`k`$. The divisor 131 is the gyroscope sensitivity in raw counts per degree per second assumed by the firmware. The result $`\hat{\omega}_{z,k}`$ is the estimated signed angular velocity in degrees per second (°/s). This conversion assumes the corresponding sensor range is configured.
 
 **Discrete angular integration**
 
-$$
+```math
 \hat{\theta}_k = \hat{\theta}_{k-1}
 + \hat{\omega}_{z,k}\,\Delta t_k
-$$
+```
 
-$\hat{\theta}_k$ is the estimated angular displacement in degrees after update $k$, $\hat{\theta}_{k-1}$ is the previous estimate, and $\Delta t_k$ is the elapsed time in seconds between updates. Multiplying angular velocity by elapsed time estimates the incremental rotation. The angle is accumulated relative to the start of each turn rather than providing a global heading.
+$`\hat{\theta}_k`$ is the estimated angular displacement in degrees after update $`k`$, $`\hat{\theta}_{k-1}`$ is the previous estimate, and $`\Delta t_k`$ is the elapsed time in seconds between updates. Multiplying angular velocity by elapsed time estimates the incremental rotation. The angle is accumulated relative to the start of each turn rather than providing a global heading.
 
 **Empirical stopping threshold**
 
-$$
+```math
 \theta_{\mathrm{stop}} = \theta_{\mathrm{target}} - \delta
 = 90^{\circ} - 7^{\circ} = 83^{\circ}
-$$
+```
 
-$\theta_{\mathrm{target}}$ is the requested turn, and $\delta$ is a 7° empirical correction intended to compensate for overshoot after issuing the stop command. The firmware slows the motors near 78° and stops at an integrated angle of 83° for a nominal 90° turn. This threshold does not guarantee that the physical robot finishes at 90°.
+$`\theta_{\mathrm{target}}`$ is the requested turn, and $`\delta`$ is a 7° empirical correction intended to compensate for overshoot after issuing the stop command. The firmware slows the motors near 78° and stops at an integrated angle of 83° for a nominal 90° turn. This threshold does not guarantee that the physical robot finishes at 90°.
 
 | Firmware parameter | Value |
 | :--- | ---: |
@@ -241,60 +242,60 @@ The independent measurement method, test surface, turn directions and calibratio
 
 ### 2. Evaluation metrics
 
-In the following equations, $n=10$ is the number of observations, $\theta_i$ is the reported angle for trial $i$, and $\theta_{\mathrm{ref}}=90^{\circ}$ is the requested angle.
+In the following equations, $`n=10`$ is the number of observations, $`\theta_i`$ is the reported angle for trial $`i`$, and $`\theta_{\mathrm{ref}}=90^{\circ}`$ is the requested angle.
 
 **Signed angular error**
 
-$$
+```math
 e_i = \theta_i - \theta_{\mathrm{ref}}
-$$
+```
 
-$e_i$ is the difference between the observed and target angle. A positive error indicates an overshoot and a negative error indicates an undershoot. For instance, a reported angle of 95° corresponds to a signed error of +5°.
+$`e_i`$ is the difference between the observed and target angle. A positive error indicates an overshoot and a negative error indicates an undershoot. For instance, a reported angle of 95° corresponds to a signed error of +5°.
 
 **Mean reported angle**
 
-$$
+```math
 \bar{\theta} = \frac{1}{n}\sum_{i=1}^{n}\theta_i
 = 93.50^{\circ}
-$$
+```
 
-$\bar{\theta}$ is the average of all ten reported angles. It summarizes the central tendency of the observations.
+$`\bar{\theta}`$ is the average of all ten reported angles. It summarizes the central tendency of the observations.
 
 **Mean signed error (bias)**
 
-$$
+```math
 \mathrm{Bias} = \frac{1}{n}\sum_{i=1}^{n}e_i
 = +3.50^{\circ}
-$$
+```
 
 Bias identifies systematic overestimation or underestimation relative to the target. The positive value suggests that the recorded turns tended to overshoot 90°.
 
 **Mean absolute error (MAE)**
 
-$$
+```math
 \mathrm{MAE} = \frac{1}{n}\sum_{i=1}^{n}|e_i|
 = 4.30^{\circ}
-$$
+```
 
 MAE gives the average magnitude of angular error, regardless of its direction. Unlike signed bias, it does not allow positive and negative deviations to cancel out.
 
 **Root mean square error (RMSE)**
 
-$$
+```math
 \mathrm{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n}e_i^2}
 \approx 4.91^{\circ}
-$$
+```
 
 RMSE squares each error before averaging, giving greater weight to large deviations. The square root returns the result to degrees. It highlights the influence of the larger turn errors.
 
 **Sample standard deviation**
 
-$$
+```math
 s_{\theta} = \sqrt{\frac{\sum_{i=1}^{n}(\theta_i-\bar{\theta})^2}{n-1}}
 \approx 3.63^{\circ}
-$$
+```
 
-$s_{\theta}$ measures the dispersion of the readings around their own mean. The divisor $n-1$ is used for sample standard deviation. A smaller value indicates greater repeatability under comparable conditions; it does not necessarily imply a more accurate mean rotation.
+$`s_{\theta}`$ measures the dispersion of the readings around their own mean. The divisor $`n-1`$ is used for sample standard deviation. A smaller value indicates greater repeatability under comparable conditions; it does not necessarily imply a more accurate mean rotation.
 
 ### 3. Results and interpretation
 
@@ -419,3 +420,4 @@ A follow-up evaluation should measure lateral and endpoint errors for repeated s
 *Design and Implementation of a Low-Cost Four-Wheel-Drive Robotic System for Automated Sports Field Marking.*
 
 Research manuscript in preparation, based on the implemented prototype and available experimental records. No peer-reviewed publication is claimed.
+
